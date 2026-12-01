@@ -1,0 +1,256 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Candidate Profile</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6fb;
+            margin: 0;
+            color: #263248;
+        }
+
+        .navbar {
+            background: #172554;
+            color: white;
+            padding: 18px 5%;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.06);
+        }
+
+        h1, h2 {
+            color: #172554;
+        }
+
+        .detail {
+            padding: 10px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .detail strong {
+            display: inline-block;
+            width: 180px;
+        }
+
+        .btn {
+            display: inline-block;
+            background: #2563eb;
+            color: white;
+            padding: 10px 16px;
+            border-radius: 6px;
+            text-decoration: none;
+            margin-top: 12px;
+        }
+
+        .muted {
+            color: #64748b;
+        }
+
+        @media(max-width: 600px) {
+            .detail strong {
+                display: block;
+                width: auto;
+                margin-bottom: 5px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="navbar">
+    <h2 style="color:white;">CareerConnect - Candidate Details</h2>
+</div>
+
+<div class="container">
+
+    <div class="card">
+
+        <h1>
+            {{ candidate.get_full_name|default:candidate.username }}
+        </h1>
+
+        <p class="muted">
+            Candidate profile and application information
+        </p>
+
+        <div class="detail">
+            <strong>Username:</strong>
+            {{ candidate.username }}
+        </div>
+
+        <div class="detail">
+            <strong>Email:</strong>
+            {{ candidate.email|default:"Not provided" }}
+        </div>
+
+        <div class="detail">
+            <strong>Phone:</strong>
+            {{ candidate.phone|default:"Not provided" }}
+        </div>
+
+    </div>
+
+    <div class="card">
+
+        <h2>Personal Information</h2>
+
+        {% if profile %}
+
+            <div class="detail">
+                <strong>Date of Birth:</strong>
+                {{ profile.date_of_birth|default:"Not provided" }}
+            </div>
+
+            <div class="detail">
+                <strong>Gender:</strong>
+                {{ profile.gender|default:"Not provided" }}
+            </div>
+
+            <div class="detail">
+                <strong>Address:</strong>
+                {{ profile.address|default:"Not provided" }}
+            </div>
+
+            <div class="detail">
+                <strong>City:</strong>
+                {{ profile.city|default:"Not provided" }}
+            </div>
+
+            <div class="detail">
+                <strong>State:</strong>
+                {{ profile.state|default:"Not provided" }}
+            </div>
+
+        {% else %}
+
+            <p>Candidate has not completed their profile yet.</p>
+
+        {% endif %}
+
+    </div>
+
+    <div class="card">
+
+        <h2>Education and Skills</h2>
+
+        {% if profile %}
+
+            <div class="detail">
+                <strong>Qualification:</strong>
+                {{ profile.qualification|default:"Not provided" }}
+            </div>
+
+            <div class="detail">
+                <strong>College:</strong>
+                {{ profile.college|default:"Not provided" }}
+            </div>
+
+            <div class="detail">
+                <strong>Graduation Year:</strong>
+                {{ profile.graduation_year|default:"Not provided" }}
+            </div>
+
+            <div class="detail">
+                <strong>Skills:</strong>
+                {{ profile.skills|default:"Not provided" }}
+            </div>
+
+            <div class="detail">
+                <strong>Experience Type:</strong>
+                {{ profile.get_experience_type_display }}
+            </div>
+
+            <div class="detail">
+                <strong>Experience:</strong>
+                {{ profile.experience_years }} years
+            </div>
+
+            <div class="detail">
+                <strong>Bio:</strong>
+                {{ profile.bio|default:"Not provided" }}
+            </div>
+
+        {% else %}
+
+            <p>No education or skills information available.</p>
+
+        {% endif %}
+
+    </div>
+
+    <div class="card">
+
+        <h2>Application Information</h2>
+
+        <div class="detail">
+            <strong>Applied Job:</strong>
+            {{ application.job.title }}
+        </div>
+
+        <div class="detail">
+            <strong>Company:</strong>
+            {{ application.job.company_name }}
+        </div>
+
+        <div class="detail">
+            <strong>Applied Date:</strong>
+            {{ application.applied_at|date:"d M Y" }}
+        </div>
+
+        <div class="detail">
+            <strong>Application Status:</strong>
+            {{ application.status }}
+        </div>
+
+        <h3>Cover Letter</h3>
+
+        <p>
+            {{ application.cover_letter|default:"No cover letter provided."|linebreaksbr }}
+        </p>
+
+    </div>
+
+    <div class="card">
+
+        <h2>Candidate Resume</h2>
+
+        {% if profile and profile.resume %}
+
+            <a href="{{ profile.resume.url }}"
+               class="btn"
+               target="_blank">
+                View / Download Resume
+            </a>
+
+        {% else %}
+
+            <p>Candidate has not uploaded a resume.</p>
+
+        {% endif %}
+
+    </div>
+
+    <a href="{% url 'applications:recruiter_applications' %}" class="btn">
+    Back to Applicants
+</a>
+</div>
+
+</body>
+</html>

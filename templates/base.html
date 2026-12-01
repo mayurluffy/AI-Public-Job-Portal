@@ -1,0 +1,68 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+<head>
+    <title>CareerConnect</title>
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+
+<body>
+
+<nav class="navbar">
+
+    <a href="/" class="logo">CareerConnect</a>
+
+    <div class="nav-links">
+
+        <a href="/">Home</a>
+        <a href="/jobs/">Find Jobs</a>
+
+        {% if user.is_authenticated %}
+
+            {% if user.role == 'jobseeker' %}
+
+                <a href="{% url 'jobseekers:jobseeker_dashboard' %}">Dashboard</a>
+                <a href="{% url 'applications:my_applications' %}">My Applications</a>
+                <a href="{% url 'notifications:notification_list' %}">Notifications</a>
+
+            {% elif user.role == 'recruiter' %}
+
+                <a href="{% url 'jobs:recruiter_dashboard' %}">Dashboard</a>
+                <a href="{% url 'applications:recruiter_applications' %}">Applications</a>
+                <a href="{% url 'notifications:notification_list' %}">Notifications</a>
+
+            {% endif %}
+
+            <span>Hi, {{ user.username }}</span>
+
+        <form method="post" action="{% url 'accounts:logout' %}" class="logout-form">
+            {% csrf_token %}
+            <button type="submit" class="logout-btn">Logout</button>
+        </form>
+        {% else %}
+
+            <a href="{% url 'accounts:login' %}">Login</a>
+            <a href="{% url 'accounts:register' %}">Register</a>
+
+        {% endif %}
+
+    </div>
+
+</nav>
+
+<main class="container">
+
+    {% block content %}
+    {% endblock %}
+
+</main>
+
+<footer class="footer">
+    <p>© 2026 CareerConnect | AI Public Job Portal</p>
+    <p>Connecting Talent with Opportunities</p>
+</footer>
+
+</body>
+</html>

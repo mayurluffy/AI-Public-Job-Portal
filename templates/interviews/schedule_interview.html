@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Schedule Interview</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            background: #f4f7fb;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 650px;
+            margin: auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.1);
+        }
+
+        h2 {
+            color: #243b64;
+        }
+
+        label {
+            display: block;
+            margin-top: 15px;
+            font-weight: bold;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 11px;
+            margin-top: 7px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            box-sizing: border-box;
+        }
+
+        button {
+            margin-top: 20px;
+            padding: 12px 20px;
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #1d4ed8;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h2>Schedule Interview</h2>
+
+    <p>
+        Candidate: {{ application.applicant.username }}
+    </p>
+
+    <p>
+        Job: {{ application.job.title }}
+    </p>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <label>Interview Date</label>
+        <input type="date" name="interview_date" required>
+
+        <label>Interview Time</label>
+        <input type="time" name="interview_time" required>
+
+        <label>Interview Type</label>
+        <select name="interview_type" required>
+            <option value="">Select Type</option>
+            <option value="Online">Online</option>
+            <option value="Offline">Offline</option>
+        </select>
+
+        <label>Location or Meeting Link</label>
+        <input
+            type="text"
+            name="location_or_link"
+            placeholder="Enter office address or meeting link"
+        >
+
+        <label>Instructions</label>
+        <textarea
+            name="instructions"
+            rows="4"
+            placeholder="Enter interview instructions"
+        ></textarea>
+
+        <button type="submit">Schedule Interview</button>
+
+    </form>
+
+</div>
+
+</body>
+</html>

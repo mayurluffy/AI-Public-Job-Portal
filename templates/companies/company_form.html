@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<h1>Create Your Company Profile</h1>
+
+<form method="POST" enctype="multipart/form-data">
+
+    {% csrf_token %}
+
+    {{ form.as_p }}
+
+    <button type="submit">Save Company</button>
+
+</form>
+
+<a href="{% url 'jobs:recruiter_dashboard' %}">
+    Back to Dashboard
+</a>
+
+{% endblock %}

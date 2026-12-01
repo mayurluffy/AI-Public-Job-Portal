@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>My Applications</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            background: #f4f7fb;
+            padding: 30px;
+        }
+
+        table {
+            width: 100%;
+            background: white;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 15px;
+            border: 1px solid #ddd;
+            text-align: left;
+        }
+
+        th {
+            background: #14213d;
+            color: white;
+        }
+
+        h2 {
+            color: #14213d;
+        }
+    </style>
+</head>
+
+<body>
+
+<h2>My Job Applications</h2>
+
+<table>
+
+    <tr>
+        <th>Job Title</th>
+        <th>Company</th>
+        <th>Applied Date</th>
+        <th>Status</th>
+    </tr>
+
+    {% for application in applications %}
+
+    <tr>
+        <td>{{ application.job.title }}</td>
+        <td>{{ application.job.company }}</td>
+        <td>{{ application.applied_at|date:"d M Y" }}</td>
+        <td>{{ application.status }}</td>
+    </tr>
+
+    {% empty %}
+
+    <tr>
+        <td colspan="4">You haven't applied for any jobs yet.</td>
+    </tr>
+
+    {% endfor %}
+
+</table>
+
+<br>
+
+<a href="/jobs/">Browse Jobs</a>
+
+</body>
+</html>

@@ -1,0 +1,99 @@
+
+{% extends 'base.html' %}
+
+{% block content %}
+
+<style>
+.profile-form-container {
+    max-width: 750px;
+    margin: 35px auto;
+    padding: 30px;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 3px 15px rgba(0,0,0,0.08);
+}
+
+.profile-form-container h2 {
+    color: #1e3a8a;
+    margin-bottom: 8px;
+}
+
+.form-subtitle {
+    color: #64748b;
+    margin-bottom: 25px;
+}
+
+.profile-fields p {
+    margin-bottom: 18px;
+}
+
+.profile-fields label {
+    display: block;
+    font-weight: bold;
+    color: #334155;
+    margin-bottom: 7px;
+}
+
+.profile-fields input,
+.profile-fields select,
+.profile-fields textarea {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    box-sizing: border-box;
+}
+
+.save-profile-btn {
+    background: #2563eb;
+    color: white;
+    border: none;
+    padding: 12px 22px;
+    border-radius: 7px;
+    cursor: pointer;
+}
+
+.resume-link, .back-link {
+    display: inline-block;
+    margin-top: 20px;
+    margin-right: 15px;
+    color: #2563eb;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.save-profile-btn:hover {
+    background: #1d4ed8;
+}
+</style>
+
+<div class="profile-form-container">
+
+    <h2>Edit Your Profile</h2>
+    <p class="form-subtitle">
+        Update your information to improve your job opportunities.
+    </p>
+
+    <form method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+
+        <div class="profile-fields">
+            {{ form.as_p }}
+        </div>
+
+        <button type="submit" class="save-profile-btn">
+            Save Profile
+        </button>
+    </form>
+
+    <a href="{% url 'ai_engine:analyze_resume' %}" class="resume-link">
+        AI Resume Analyzer
+    </a>
+
+    <a href="{% url 'jobseekers:jobseeker_dashboard' %}" class="back-link">
+        Back to Dashboard
+    </a>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>My Interviews</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f7fb;
+            padding: 30px;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            margin-bottom: 20px;
+            border-radius: 10px;
+            box-shadow: 0 3px 10px #ddd;
+        }
+
+        h2 {
+            color: #14213d;
+        }
+    </style>
+</head>
+
+<body>
+
+<h2>My Scheduled Interviews</h2>
+
+{% for interview in interviews %}
+
+    <div class="card">
+
+        <h3>{{ interview.application.job.title }}</h3>
+
+        <p>
+            <strong>Date:</strong>
+            {{ interview.interview_date|date:"d M Y" }}
+        </p>
+
+        <p>
+            <strong>Time:</strong>
+            {{ interview.interview_time }}
+        </p>
+
+        <p>
+            <strong>Type:</strong>
+            {{ interview.interview_type }}
+        </p>
+
+        <p>
+            <strong>Location / Link:</strong>
+            {{ interview.location_or_link|default:"Not provided" }}
+        </p>
+
+        <p>
+            <strong>Instructions:</strong>
+            {{ interview.instructions|default:"No instructions" }}
+        </p>
+
+    </div>
+
+{% empty %}
+
+    <p>You don't have any scheduled interviews.</p>
+
+{% endfor %}
+
+<br>
+
+<a href="/jobseekers/dashboard/">Back to Dashboard</a>
+
+</body>
+</html>

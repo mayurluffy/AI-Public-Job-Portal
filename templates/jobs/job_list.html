@@ -1,0 +1,395 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Find Jobs | AI Public Job Portal</title>
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            margin: 0;
+            color: #1e293b;
+        }
+
+        header {
+            background: linear-gradient(120deg, #0f172a, #2563eb);
+            color: white;
+            padding: 22px 7%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 25px;
+        }
+
+        header a {
+            color: white;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .container {
+            width: 86%;
+            max-width: 1200px;
+            margin: 35px auto;
+        }
+
+        .page-heading {
+            text-align: center;
+            margin-bottom: 28px;
+        }
+
+        .page-heading h2 {
+            font-size: 30px;
+            margin-bottom: 8px;
+            color: #0f172a;
+        }
+
+        .page-heading p {
+            color: #64748b;
+        }
+
+        .search-box {
+            background: white;
+            padding: 25px;
+            border-radius: 14px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.06);
+            margin-bottom: 25px;
+        }
+
+        .search-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 14px;
+            outline: none;
+            background: white;
+        }
+
+        input:focus, select:focus {
+            border-color: #2563eb;
+        }
+
+        .search-actions {
+            margin-top: 18px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        button {
+            background: #2563eb;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #1d4ed8;
+        }
+
+        .clear-link {
+            color: #64748b;
+            text-decoration: none;
+        }
+
+        .results-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 30px 0 20px;
+            flex-wrap: wrap;
+        }
+
+        .results-heading h3 {
+            margin: 0;
+            font-size: 21px;
+        }
+
+        .job {
+            background: white;
+            padding: 24px;
+            border-radius: 13px;
+            margin-bottom: 17px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.05);
+            border: 1px solid #e2e8f0;
+        }
+
+        .job h2 {
+            margin-top: 0;
+            color: #1d4ed8;
+            font-size: 22px;
+        }
+
+        .job p {
+            color: #475569;
+            line-height: 1.5;
+        }
+
+        .job-actions {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 18px;
+        }
+
+        .job-actions a,
+        .job-actions button {
+            display: inline-block;
+            text-decoration: none;
+            padding: 10px 17px;
+            border: 0;
+            border-radius: 7px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .job-actions form {
+            margin: 0;
+        }
+
+        .view-btn {
+            background: #e0e7ff;
+            color: #1d4ed8;
+        }
+
+        .apply-btn {
+            background: #2563eb;
+            color: white;
+        }
+
+        .save-btn {
+            background: #dcfce7;
+            color: #15803d;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 35px;
+            color: #64748b;
+        }
+
+        .pagination {
+            text-align: center;
+            margin: 35px 0;
+        }
+
+        .pagination a {
+            display: inline-block;
+            padding: 10px 20px;
+            background: #2563eb;
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+            margin: 5px;
+        }
+
+        .pagination span {
+            margin: 10px;
+        }
+
+        @media (max-width: 650px) {
+            .container {
+                width: 92%;
+            }
+
+            .search-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .page-heading h2 {
+                font-size: 25px;
+            }
+
+            header h1 {
+                font-size: 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>💼 AI Public Job Portal</h1>
+    <a href="/">Home</a>
+</header>
+
+<div class="container">
+
+    <div class="page-heading">
+        <h2>Find Your Next Job</h2>
+        <p>Discover opportunities and take the next step in your career.</p>
+    </div>
+
+    <div class="search-box">
+
+        <form method="GET">
+
+            <div class="search-grid">
+
+                <input type="text" name="q"
+                       value="{{ search }}"
+                       placeholder="Job title or company">
+
+                <input type="text" name="location"
+                       value="{{ location }}"
+                       placeholder="Enter location">
+
+                <select name="category">
+                    <option value="">All Categories</option>
+
+                    {% for code, name in category_choices %}
+                        <option value="{{ code }}"
+                            {% if category == code %}selected{% endif %}>
+                            {{ name }}
+                        </option>
+                    {% endfor %}
+                </select>
+
+                <select name="employment_type">
+                    <option value="">All Employment Types</option>
+
+                    {% for code, name in employment_choices %}
+                        <option value="{{ code }}"
+                            {% if employment_type == code %}selected{% endif %}>
+                            {{ name }}
+                        </option>
+                    {% endfor %}
+                </select>
+
+                <input type="number" name="salary"
+                       value="{{ salary }}"
+                       placeholder="Minimum salary">
+
+                <select name="sort">
+                    <option value="newest"
+                        {% if sort == 'newest' %}selected{% endif %}>
+                        Newest First
+                    </option>
+
+                    <option value="salary_high"
+                        {% if sort == 'salary_high' %}selected{% endif %}>
+                        Highest Salary
+                    </option>
+
+                    <option value="salary_low"
+                        {% if sort == 'salary_low' %}selected{% endif %}>
+                        Lowest Salary
+                    </option>
+                </select>
+
+            </div>
+
+            <div class="search-actions">
+                <button type="submit">Search Jobs</button>
+
+                <a class="clear-link"
+                   href="{% url 'jobs:job_list' %}">
+                    Clear Filters
+                </a>
+            </div>
+
+        </form>
+
+    </div>
+
+    <div class="results-heading">
+        <h3>{{ jobs.count }} Jobs Found</h3>
+    </div>
+
+    {% for job in jobs %}
+
+        <div class="job">
+
+            <h2>{{ job.title }}</h2>
+
+            <p><strong>🏢 Company:</strong> {{ job.company_name }}</p>
+
+            <p><strong>📍 Location:</strong> {{ job.location }}</p>
+
+            <p><strong>📂 Category:</strong> {{ job.get_category_display }}</p>
+
+            <p><strong>💼 Employment:</strong> {{ job.employment_type }}</p>
+
+            <p>
+                <strong>💰 Salary:</strong>
+                ₹{{ job.salary_min }} - ₹{{ job.salary_max }}
+            </p>
+
+            <div class="job-actions">
+
+                <a class="view-btn"
+                   href="{% url 'jobs:job_detail' job.id %}">
+                    View Details
+                </a>
+
+                <a class="apply-btn"
+                   href="{% url 'applications:apply_job' job.id %}">
+                    Apply Now
+                </a>
+
+                <form method="post" action="{% url 'jobs:save_job' job.id %}">
+                    {% csrf_token %}
+                    <button class="save-btn" type="submit">Save Job</button>
+                </form>
+
+            </div>
+
+        </div>
+
+    {% empty %}
+
+        <div class="job empty">
+            <h3>No Jobs Found</h3>
+            <p>Try changing your search filters.</p>
+        </div>
+
+    {% endfor %}
+
+    <div class="pagination">
+
+        {% if page_obj.has_previous %}
+            <a href="?page={{ page_obj.previous_page_number }}&q={{ search|urlencode }}&location={{ location|urlencode }}&category={{ category|urlencode }}&employment_type={{ employment_type|urlencode }}&salary={{ salary }}&sort={{ sort }}">
+                Previous
+            </a>
+        {% endif %}
+
+        <span>
+            Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+        </span>
+
+        {% if page_obj.has_next %}
+            <a href="?page={{ page_obj.next_page_number }}&q={{ search|urlencode }}&location={{ location|urlencode }}&category={{ category|urlencode }}&employment_type={{ employment_type|urlencode }}&salary={{ salary }}&sort={{ sort }}">                Next
+            </a>
+        {% endif %}
+
+    </div>
+
+</div>
+
+</body>
+</html>

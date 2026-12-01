@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | Job Portal</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #252631;
+            color: #d5d6df;
+        }
+
+        /* TOP NAVBAR */
+
+        .topbar {
+            height: 60px;
+            background: #343746;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 25px;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 10;
+        }
+
+        .logo {
+            font-size: 22px;
+            font-weight: bold;
+            color: white;
+        }
+
+        .top-right {
+            color: #c5c7d0;
+            font-size: 13px;
+        }
+
+        /* SIDEBAR */
+
+        .sidebar {
+            width: 165px;
+            position: fixed;
+            top: 60px;
+            bottom: 0;
+            left: 0;
+            background: #303442;
+            padding-top: 20px;
+        }
+
+        .nav-heading {
+            font-size: 10px;
+            color: #9298aa;
+            padding: 15px;
+            letter-spacing: 1px;
+        }
+
+        .sidebar a {
+            display: block;
+            padding: 13px 15px;
+            color: #c1c5d1;
+            text-decoration: none;
+            font-size: 13px;
+        }
+
+        .sidebar a:hover,
+        .sidebar a.active {
+            background: #3d4354;
+            color: white;
+            border-left: 3px solid #18b99a;
+        }
+
+        /* MAIN CONTENT */
+
+        .main {
+            margin-left: 165px;
+            padding: 85px 20px 30px;
+        }
+
+        .page-title {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 25px;
+        }
+
+        .page-title h2 {
+            font-size: 20px;
+            font-weight: normal;
+        }
+
+        .breadcrumb {
+            font-size: 11px;
+            color: #9298aa;
+        }
+
+        /* STAT CARDS */
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin-bottom: 18px;
+        }
+
+        .stat-card {
+            background: #292a36;
+            padding: 22px 18px;
+            min-height: 105px;
+            border-radius: 3px;
+        }
+
+        .stat-card small {
+            color: #a5a8b5;
+            font-size: 11px;
+        }
+
+        .stat-card h2 {
+            font-size: 25px;
+            margin: 10px 0;
+            color: #f1f2f5;
+            font-weight: normal;
+        }
+
+        .stat-card span {
+            font-size: 10px;
+            color: #18b99a;
+        }
+
+        /* PANELS */
+
+        .panel {
+            background: #292a36;
+            padding: 18px;
+            border-radius: 3px;
+            margin-bottom: 18px;
+        }
+
+        .panel h3 {
+            font-size: 14px;
+            font-weight: normal;
+            margin-bottom: 20px;
+            color: #d9dbe3;
+        }
+
+        .chart-row {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 16px;
+            margin-bottom: 18px;
+        }
+
+        /* BAR CHART VISUAL */
+
+        .bar-chart {
+            height: 245px;
+            display: flex;
+            align-items: end;
+            justify-content: space-around;
+            border-bottom: 1px solid #414452;
+            padding: 15px 5px 0;
+        }
+
+        .bar-group {
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: end;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .bar {
+            width: 25px;
+            background: linear-gradient(
+                to top,
+                #36b9d8 0 25%,
+                #18b99a 25% 70%,
+                #e7e9ef 70% 100%
+            );
+        }
+
+        .bar-label {
+            font-size: 10px;
+            color: #9298aa;
+        }
+
+        /* DONUT CHART VISUAL */
+
+        .donut-area {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 245px;
+        }
+
+        .donut {
+            width: 165px;
+            height: 165px;
+            border-radius: 50%;
+            background: conic-gradient(
+                #18b99a 0 48%,
+                #36b9d8 48% 65%,
+                #e7e9ef 65% 100%
+            );
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .donut-inner {
+            width: 115px;
+            height: 115px;
+            background: #292a36;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            font-size: 12px;
+            color: #aeb1bd;
+        }
+
+        .donut-inner strong {
+            font-size: 22px;
+            margin-top: 5px;
+            color: white;
+        }
+
+        /* LOWER PANELS */
+
+        .bottom-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1.4fr;
+            gap: 16px;
+        }
+
+        .activity {
+            display: flex;
+            justify-content: space-between;
+            padding: 13px 0;
+            border-bottom: 1px solid #3d3f4c;
+            font-size: 12px;
+        }
+
+        .activity small {
+            color: #9298aa;
+        }
+
+        .progress {
+            background: #454755;
+            height: 8px;
+            border-radius: 10px;
+            margin: 10px 0 20px;
+            overflow: hidden;
+        }
+
+        .progress div {
+            height: 100%;
+            background: #18b99a;
+        }
+
+        /* TABLE */
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 11px;
+        }
+
+        th, td {
+            padding: 13px 8px;
+            text-align: left;
+            border-bottom: 1px solid #414452;
+        }
+
+        th {
+            color: #c5c7d0;
+            font-weight: normal;
+        }
+
+        td {
+            color: #aeb1bd;
+        }
+
+        .status {
+            background: #18b99a;
+            color: white;
+            padding: 5px 8px;
+            border-radius: 3px;
+        }
+
+        .empty {
+            color: #9298aa;
+            text-align: center;
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px;
+            color: #858999;
+            font-size: 11px;
+            margin-top: 10px;
+        }
+
+        @media(max-width: 1000px) {
+            .stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .bottom-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        @media(max-width: 700px) {
+            .sidebar {
+                width: 100%;
+                position: relative;
+                top: 60px;
+                bottom: auto;
+                display: flex;
+                flex-wrap: wrap;
+            }
+
+            .sidebar .nav-heading {
+                display: none;
+            }
+
+            .main {
+                margin-left: 0;
+                padding-top: 85px;
+            }
+
+            .chart-row,
+            .bottom-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .topbar {
+                position: absolute;
+            }
+        }
+
+        @media(max-width: 450px) {
+            .stats {
+                grid-template-columns: 1fr;
+            }
+
+            .page-title {
+                flex-direction: column;
+                gap: 10px;
+            }
+        }
+
+        .top-logout-form {
+            display: inline;
+        }
+
+        .top-logout-form button {
+            border: 0;
+            background: transparent;
+            color: #18b99a;
+            cursor: pointer;
+            font: inherit;
+        }
+
+        .sidebar-logout-form {
+            margin: 0;
+        }
+
+        .sidebar-logout-form button {
+            display: block;
+            width: 100%;
+            padding: 13px 15px;
+            border: 0;
+            background: transparent;
+            color: #c1c5d1;
+            text-align: left;
+            font-size: 13px;
+            cursor: pointer;
+        }
+
+        .sidebar-logout-form button:hover {
+            background: #3d4354;
+            color: white;
+            border-left: 3px solid #18b99a;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            height: 300px;
+        }
+
+    </style>
+</head>
+
+<body>
+
+<!-- TOP NAVBAR -->
+
+<header class="topbar">
+    <div class="logo">◆ JobPortal</div>
+    <div class="top-right">
+        Welcome, {{ request.user.username }} &nbsp; | &nbsp;
+        <form method="post" action="{% url 'accounts:logout' %}" class="top-logout-form">
+            {% csrf_token %}
+            <button type="submit">Logout</button>
+        </form>
+    </div>
+</header>
+
+
+<!-- SIDEBAR -->
+
+<aside class="sidebar">
+
+    <div class="nav-heading">NAVIGATION</div>
+
+    <a href="/analytics/dashboard/" class="active">▦ Dashboard</a>
+    <a href="/admin/accounts/customuser/">👥 Users</a>
+    <a href="/admin/companies/company/">🏢 Companies</a>
+    <a href="/admin/jobs/job/">▣ Jobs</a>
+    <a href="/admin/applications/application/">▤ Applications</a>
+    <a href="/admin/interviews/interview/">▤ Interviews</a>
+
+    <div class="nav-heading">MANAGEMENT</div>
+
+    <a href="/admin/">⚙ Admin Panel</a>
+    <a href="/">⌂ Homepage</a>
+
+    <div class="nav-heading">ACCOUNT</div>
+
+    <form method="post" action="{% url 'accounts:logout' %}" class="sidebar-logout-form">
+        {% csrf_token %}
+        <button type="submit">⇥ Logout</button>
+    </form>
+
+</aside>
+
+
+<!-- MAIN CONTENT -->
+
+<main class="main">
+
+    <div class="page-title">
+        <h2>Dashboard</h2>
+        <div class="breadcrumb">JobPortal &nbsp; › &nbsp; Dashboard</div>
+    </div>
+
+
+    <!-- STATISTICS -->
+
+    <section class="stats">
+
+        <div class="stat-card">
+            <small>TOTAL USERS</small>
+            <h2>{{ total_users }}</h2>
+            <span>Registered users</span>
+        </div>
+
+        <div class="stat-card">
+            <small>COMPANIES</small>
+            <h2>{{ total_companies }}</h2>
+            <span>Registered companies</span>
+        </div>
+
+        <div class="stat-card">
+            <small>JOB POSTINGS</small>
+            <h2>{{ total_jobs }}</h2>
+            <span>Total posted jobs</span>
+        </div>
+
+        <div class="stat-card">
+            <small>APPLICATIONS</small>
+            <h2>{{ total_applications }}</h2>
+            <span>Total applications</span>
+        </div>
+
+    </section>
+
+
+    <!-- REAL ANALYTICS CHARTS -->
+
+<section class="chart-row">
+
+    <div class="panel">
+        <h3>Monthly Jobs and Applications</h3>
+
+        <div class="chart-container">
+            <canvas id="monthlyChart"></canvas>
+        </div>
+    </div>
+
+    <div class="panel">
+        <h3>Application Status Distribution</h3>
+
+        <div class="chart-container">
+            <canvas id="statusChart"></canvas>
+        </div>
+    </div>
+
+</section>
+
+<!-- USER STATISTICS -->
+
+<section class="panel">
+    <h3>User Statistics</h3>
+
+    <div class="stats">
+
+        <div class="stat-card">
+            <small>JOB SEEKERS</small>
+            <h2>{{ total_jobseekers }}</h2>
+        </div>
+
+        <div class="stat-card">
+            <small>RECRUITERS</small>
+            <h2>{{ total_recruiters }}</h2>
+        </div>
+
+        <div class="stat-card">
+            <small>ACTIVE JOBS</small>
+            <h2>{{ active_jobs }}</h2>
+        </div>
+
+        <div class="stat-card">
+            <small>COMPANIES POSTING JOBS</small>
+            <h2>{{ companies_posting_jobs }}</h2>
+        </div>
+
+    </div>
+</section>
+
+
+    <!-- LOWER CONTENT -->
+
+    <section class="bottom-grid">
+
+        <div class="panel">
+            <h3>Recent Job Postings</h3>
+
+            {% for job in recent_jobs %}
+                <div class="activity">
+                    <div>
+                        <strong>{{ job.title }}</strong><br>
+                        <small>{{ job.location }}</small>
+                    </div>
+                    <small>Job #{{ job.id }}</small>
+                </div>
+            {% empty %}
+                <p class="empty">No jobs posted yet.</p>
+            {% endfor %}
+
+        </div>
+
+
+        <div class="panel">
+            <h3>Platform Summary</h3>
+
+            <p style="font-size:12px;">Registered Users</p>
+            <div class="progress">
+                <div style="width:100%"></div>
+            </div>
+
+            <p style="font-size:12px;">Registered Companies</p>
+            <div class="progress">
+                <div style="width:65%"></div>
+            </div>
+
+            <p style="font-size:12px;">Job Postings</p>
+            <div class="progress">
+                <div style="width:45%"></div>
+            </div>
+
+            <small style="color:#9298aa;">
+                Decorative progress indicators. Live ratios can be added later.
+            </small>
+        </div>
+
+
+        <div class="panel">
+            <h3>Recent Applications</h3>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Applicant</th>
+                        <th>Job</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for application in recent_applications %}
+                    <tr>
+                        <td>{{ application.applicant }}</td>
+                        <td>{{ application.job.title }}</td>
+                        <td>
+                            <span class="status">
+                                {{ application.status }}
+                            </span>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="3" class="empty">
+                            No applications available.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+        </div>
+
+    </section>
+
+
+    <footer>
+        JobPortal Admin Dashboard © 2026
+    </footer>
+
+</main>
+{{ month_labels|json_script:"month-labels" }}
+{{ monthly_jobs|json_script:"monthly-jobs" }}
+{{ monthly_applications|json_script:"monthly-applications" }}
+
+{{ status_labels|json_script:"status-labels" }}
+{{ status_counts|json_script:"status-counts" }}
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+
+const monthLabels = JSON.parse(
+    document.getElementById('month-labels').textContent
+);
+
+const monthlyJobs = JSON.parse(
+    document.getElementById('monthly-jobs').textContent
+);
+
+const monthlyApplications = JSON.parse(
+    document.getElementById('monthly-applications').textContent
+);
+
+const statusLabels = JSON.parse(
+    document.getElementById('status-labels').textContent
+);
+
+const statusCounts = JSON.parse(
+    document.getElementById('status-counts').textContent
+);
+
+
+// Monthly Jobs and Applications Chart
+
+new Chart(document.getElementById('monthlyChart'), {
+
+    type: 'bar',
+
+    data: {
+        labels: monthLabels,
+
+        datasets: [
+            {
+                label: 'Jobs Posted',
+                data: monthlyJobs,
+                backgroundColor: '#36b9d8'
+            },
+            {
+                label: 'Applications',
+                data: monthlyApplications,
+                backgroundColor: '#18b99a'
+            }
+        ]
+    },
+
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+
+        plugins: {
+            legend: {
+                labels: {
+                    color: '#d5d6df'
+                }
+            }
+        },
+
+        scales: {
+            x: {
+                ticks: {
+                    color: '#9298aa'
+                },
+                grid: {
+                    color: '#414452'
+                }
+            },
+
+            y: {
+                beginAtZero: true,
+                ticks: {
+                    precision: 0,
+                    color: '#9298aa'
+                },
+                grid: {
+                    color: '#414452'
+                }
+            }
+        }
+    }
+
+});
+
+
+// Application Status Doughnut Chart
+
+new Chart(document.getElementById('statusChart'), {
+
+    type: 'doughnut',
+
+    data: {
+        labels: statusLabels,
+
+        datasets: [{
+            data: statusCounts,
+
+            backgroundColor: [
+                '#36b9d8',
+                '#18b99a',
+                '#f0b64c',
+                '#8b7cf6',
+                '#36a66a',
+                '#e45b69'
+            ],
+
+            borderColor: '#292a36',
+            borderWidth: 3
+        }]
+    },
+
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+
+        plugins: {
+            legend: {
+                position: 'bottom',
+
+                labels: {
+                    color: '#d5d6df'
+                }
+            }
+        }
+    }
+
+});
+
+</script>
+</body>
+</html>

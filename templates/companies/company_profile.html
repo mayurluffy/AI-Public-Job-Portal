@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="container">
+
+    <h1>Company Profile</h1>
+
+    {% if company %}
+
+        <h2>{{ company.company_name }}</h2>
+
+        {% if company.is_verified %}
+            <p class="status verified">✓ Verified Company</p>
+        {% else %}
+            <p class="status pending">⏳ Verification Pending</p>
+        {% endif %}
+
+        <p><b>Industry:</b> {{ company.industry }}</p>
+        <p><b>Website:</b> {{ company.website }}</p>
+        <p><b>Description:</b> {{ company.description }}</p>
+        <p><b>Address:</b> {{ company.address }}</p>
+        <p><b>City:</b> {{ company.city }}</p>
+        <p><b>State:</b> {{ company.state }}</p>
+
+        {% if company.logo %}
+            <img src="{{ company.logo.url }}" width="150">
+        {% endif %}
+
+        <br>
+
+        <a href="{% url 'companies:company_profile' %}" class="btn">
+            Edit Company
+        </a>
+
+    {% else %}
+
+        <p>No company profile found.</p>
+
+        <a href="{% url 'companies:company_profile' %}" class="btn">
+            Create Company Profile
+        </a>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,363 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Manage Applicants</title>
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6fb;
+            margin: 0;
+            padding: 25px;
+            color: #263248;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto;
+        }
+
+        h1 {
+            color: #172554;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            color: #64748b;
+            margin-bottom: 25px;
+        }
+
+        .applicant {
+            background: white;
+            padding: 25px;
+            margin-bottom: 22px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.06);
+        }
+
+        .applicant h2 {
+            color: #1e3a8a;
+            margin-top: 0;
+        }
+
+        .details {
+            color: #475569;
+            line-height: 1.8;
+        }
+
+        .status {
+            display: inline-block;
+            background: #dbeafe;
+            color: #1d4ed8;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-weight: bold;
+        }
+
+        .profile-link, .resume, .interview-link {
+            display: inline-block;
+            color: #2563eb;
+            text-decoration: none;
+            font-weight: bold;
+            margin: 8px 12px 8px 0;
+        }
+
+        .profile-link:hover, .resume:hover, .interview-link:hover {
+            text-decoration: underline;
+        }
+
+        .status-form {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            align-items: center;
+            margin-top: 20px;
+            padding-top: 18px;
+            border-top: 1px solid #e2e8f0;
+        }
+
+        select {
+            padding: 11px;
+            border-radius: 6px;
+            border: 1px solid #cbd5e1;
+            min-width: 180px;
+        }
+
+        button {
+            padding: 11px 18px;
+            border-radius: 6px;
+            border: none;
+            background: #2563eb;
+            color: white;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        button:hover {
+            background: #1d4ed8;
+        }
+
+        .empty {
+            background: white;
+            padding: 35px;
+            border-radius: 10px;
+            text-align: center;
+            color: #64748b;
+        }
+
+        .dashboard-link {
+            display: inline-block;
+            margin-top: 15px;
+            padding: 11px 18px;
+            background: #172554;
+            color: white;
+            border-radius: 6px;
+            text-decoration: none;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 12px;
+            }
+
+            .applicant {
+                padding: 17px;
+            }
+
+            .status-form {
+                align-items: stretch;
+                flex-direction: column;
+            }
+
+            select, button {
+                width: 100%;
+            }
+        }
+        .filter-box {
+    background: white;
+    padding: 20px;
+    margin-bottom: 25px;
+    border-radius: 10px;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.05);
+}
+
+.filter-box input,
+.filter-box select {
+    padding: 11px;
+    margin: 6px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+}
+
+.filter-box a {
+    color: #2563eb;
+    margin-left: 12px;
+    text-decoration: none;
+}
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Manage Applicants</h1>
+
+    <p class="subtitle">
+        View candidates, review their applications and manage their selection status.
+    </p>
+
+<form method="GET" class="filter-box">
+
+    <h3>Filter Candidates</h3>
+
+    <input type="text"
+           name="search"
+           placeholder="Candidate name or email"
+           value="{{ search }}">
+
+    <input type="text"
+           name="skills"
+           placeholder="Skills (Python, Java, etc.)"
+           value="{{ skills }}">
+
+    <input type="text"
+           name="qualification"
+           placeholder="Qualification"
+           value="{{ qualification }}">
+
+    <select name="experience">
+        <option value="">All Experience Types</option>
+        <option value="fresher"
+            {% if experience == 'fresher' %}selected{% endif %}>
+            Fresher
+        </option>
+        <option value="experienced"
+            {% if experience == 'experienced' %}selected{% endif %}>
+            Experienced
+        </option>
+    </select>
+
+    <select name="status">
+
+    <option value="">All Application Statuses</option>
+
+    {% for value, label in status_choices %}
+
+        <option value="{{ value }}"
+            {% if selected_status == value %}selected{% endif %}>
+            {{ label }}
+        </option>
+
+    {% endfor %}
+
+</select>
+
+    <button type="submit">Apply Filters</button>
+    <a href="{% url 'applications:recruiter_applications' %}">Clear Filters</a>
+</form>
+
+
+    {% for application in applications %}
+
+        <div class="applicant">
+
+            <h2>
+                {{ application.applicant.get_full_name|default:application.applicant.username }}
+            </h2>
+
+            <a class="profile-link"
+               href="{% url 'applications:candidate_details' application.id %}">
+                View Candidate Profile →
+            </a>
+
+            <div class="details">
+
+                <p>
+                    <strong>Email:</strong>
+                    {{ application.applicant.email|default:"Not provided" }}
+                </p>
+
+                <p>
+                    <strong>Applied Job:</strong>
+                    {{ application.job.title }}
+                </p>
+
+                <p>
+                    <strong>Company:</strong>
+                    {{ application.job.company_name }}
+                </p>
+
+                <p>
+                    <strong>Location:</strong>
+                    {{ application.job.location }}
+                </p>
+
+                <p>
+                    <strong>Applied On:</strong>
+                    {{ application.applied_at|date:"d M Y" }}
+                </p>
+
+                <p>
+                    <strong>Current Status:</strong>
+                    <span class="status">{{ application.status }}</span>
+                </p>
+
+                <p>
+                    <strong>Cover Letter:</strong><br>
+                    {{ application.cover_letter|default:"No cover letter provided."|linebreaksbr }}
+                </p>
+
+                {% if application.applicant.jobseekerprofile %}
+
+                    <p>
+                        <strong>Skills:</strong>
+                        {{ application.applicant.jobseekerprofile.skills|default:"Not provided" }}
+                    </p>
+
+                    <p>
+                        <strong>Qualification:</strong>
+                        {{ application.applicant.jobseekerprofile.qualification|default:"Not provided" }}
+                    </p>
+
+                    <p>
+                        <strong>Experience:</strong>
+                        {{ application.applicant.jobseekerprofile.experience_type|default:"Not provided" }}
+                    </p>
+
+                    {% if application.applicant.jobseekerprofile.resume %}
+                        <a class="resume"
+                           href="{{ application.applicant.jobseekerprofile.resume.url }}"
+                           target="_blank" rel="noopener">
+                            View / Download Resume
+                        </a>
+                    {% else %}
+                        <p>No resume uploaded.</p>
+                    {% endif %}
+
+                {% else %}
+                    <p>Candidate profile is not available.</p>
+                {% endif %}
+
+                <br>
+
+                <a class="interview-link"
+                   href="{% url 'interviews:schedule_interview' application.id %}">
+                    Schedule Interview →
+                </a>
+
+            </div>
+
+            <form class="status-form"
+                  method="POST"
+                  action="{% url 'applications:update_application_status' application.id %}">
+
+                {% csrf_token %}
+
+                <label><strong>Update Application Status:</strong></label>
+
+                <select name="status" required>
+
+                    {% for value, label in application.STATUS_CHOICES %}
+
+                        <option value="{{ value }}"
+                            {% if application.status == value %}selected{% endif %}>
+                            {{ label }}
+                        </option>
+
+                    {% endfor %}
+
+                </select>
+
+                <button type="submit">
+                    Update Status
+                </button>
+
+            </form>
+
+        </div>
+
+    {% empty %}
+
+        <div class="empty">
+            <h3>No applications received yet.</h3>
+            <p>Applications from jobseekers will appear here.</p>
+        </div>
+
+    {% endfor %}
+
+    <a class="dashboard-link" href="/jobs/recruiter-dashboard/">
+        ← Back to Dashboard
+    </a>
+
+</div>
+
+</body>
+</html>

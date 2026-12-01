@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>AI Job Recommendations</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f7fb;
+            margin: 0;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto;
+        }
+
+        h1 {
+            color: #243b64;
+        }
+
+        .job-card {
+            background: white;
+            padding: 25px;
+            margin-bottom: 20px;
+            border-radius: 12px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+        }
+
+        .match {
+            color: #15803d;
+            font-weight: bold;
+            font-size: 20px;
+        }
+
+        .skills {
+            color: #374151;
+            margin-top: 15px;
+        }
+
+        .button {
+            display: inline-block;
+            background: #2563eb;
+            color: white;
+            padding: 10px 18px;
+            text-decoration: none;
+            border-radius: 6px;
+            margin-top: 15px;
+        }
+
+        .button:hover {
+            background: #1d4ed8;
+        }
+
+        .empty {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>AI Job Recommendations</h1>
+
+    <p>
+        Jobs recommended based on your profile skills.
+    </p>
+
+    {% if not profile.skills %}
+        <div class="empty">
+            <h3>Add your skills first</h3>
+            <p>
+                Your profile does not contain skills yet.
+                Add your skills to receive job recommendations.
+            </p>
+
+            <a href="{% url 'jobseekers:edit_profile' %}" class="button">Update Profile</a>
+        </div>
+    {% else %}
+
+        {% for item in recommended_jobs %}
+
+            <div class="job-card">
+
+                <h2>{{ item.job.title }}</h2>
+
+                <p>
+                    <strong>Company:</strong>
+                    {{ item.job.company_name }}
+                </p>
+
+                <p>
+                    <strong>Location:</strong>
+                    {{ item.job.location }}
+                </p>
+
+                <p>
+                    <strong>Employment Type:</strong>
+                    {{ item.job.employment_type }}
+                </p>
+
+                <p class="match">
+                    {{ item.match_percentage }}% Skill Match
+                </p>
+
+                <div class="skills">
+
+    <p>
+        <strong>Matched Skills:</strong>
+
+        {% for skill in item.matched_skills %}
+            {{ skill }}{% if not forloop.last %}, {% endif %}
+        {% empty %}
+            None
+        {% endfor %}
+    </p>
+
+    <p>
+        <strong>Missing Required Skills:</strong>
+
+        {% for skill in item.missing_skills %}
+            {{ skill }}{% if not forloop.last %}, {% endif %}
+        {% empty %}
+            No missing required skills
+        {% endfor %}
+    </p>
+
+</div>
+
+                <a
+                    href="{% url 'jobs:job_detail' item.job.id %}"
+                    class="button"
+                >
+                    View Job
+                </a>
+
+            </div>
+
+        {% empty %}
+
+            <div class="empty">
+                <h3>No matching jobs found</h3>
+                <p>
+                    Try adding more skills to your profile
+                    or check again when new jobs are posted.
+                </p>
+            </div>
+
+        {% endfor %}
+
+    {% endif %}
+
+</div>
+
+</body>
+</html>

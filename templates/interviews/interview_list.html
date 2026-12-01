@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>My Interviews</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            background: #f4f7fb;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: auto;
+        }
+
+        .interview-card {
+            background: white;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        }
+
+        h2 {
+            color: #243b64;
+        }
+
+        .detail {
+            margin: 10px 0;
+        }
+
+        .empty {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h2>My Interviews</h2>
+
+    {% for interview in interviews %}
+
+        <div class="interview-card">
+
+            <h3>{{ interview.application.job.title }}</h3>
+
+            <div class="detail">
+                <strong>Company:</strong>
+                {{ interview.application.job.company_name }}
+            </div>
+
+            {% if request.user.role == 'recruiter' %}
+                <div class="detail">
+                    <strong>Candidate:</strong>
+                    {{ interview.application.applicant.username }}
+                </div>
+            {% endif %}
+
+            <div class="detail">
+                <strong>Date:</strong>
+                {{ interview.interview_date }}
+            </div>
+
+            <div class="detail">
+                <strong>Time:</strong>
+                {{ interview.interview_time }}
+            </div>
+
+            <div class="detail">
+                <strong>Type:</strong>
+                {{ interview.interview_type }}
+            </div>
+
+            <div class="detail">
+                <strong>Location / Link:</strong>
+                {{ interview.location_or_link|default:"Not provided" }}
+            </div>
+
+            <div class="detail">
+                <strong>Instructions:</strong>
+                {{ interview.instructions|default:"No instructions provided" }}
+            </div>
+
+        </div>
+
+    {% empty %}
+
+        <div class="empty">
+            <p>No interviews scheduled yet.</p>
+        </div>
+
+    {% endfor %}
+
+</div>
+
+</body>
+</html>

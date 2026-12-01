@@ -1,0 +1,35 @@
+﻿standard_skill,aliases,category
+Python,python,Programming
+Java,java,Programming
+C,c,Programming
+C++,cpp;c plus plus,Programming
+JavaScript,js;ecmascript,Programming
+TypeScript,ts,Programming
+HTML,html5,Web
+CSS,css3,Web
+SQL,structured query language,Database
+MySQL,mysql database,Database
+PostgreSQL,postgres;postgresql database,Database
+Django,django framework,Framework
+Flask,flask framework,Framework
+React,reactjs;react.js,Framework
+Node.js,nodejs;node js,Framework
+Machine Learning,ml,AI and Data
+Deep Learning,dl,AI and Data
+Data Analysis,data analytics,AI and Data
+Pandas,python pandas,AI and Data
+NumPy,numpy python,AI and Data
+Scikit-learn,sklearn;scikit learn,AI and Data
+TensorFlow,tensorflow framework,AI and Data
+PyTorch,torch,AI and Data
+Power BI,powerbi,Analytics
+Excel,microsoft excel;ms excel,Analytics
+Git,git version control,Tools
+GitHub,github repositories,Tools
+AWS,amazon web services,Cloud
+Docker,containerization,Cloud
+Communication,communication skills,Soft Skills
+Digital Marketing,digitalmarketing;online marketing,Marketing
+Google Analytics,ga;ga4,Marketing
+SEO,search engine optimization;search engine optimisation,Marketing
+Social Media,social media marketing;smm,Marketing

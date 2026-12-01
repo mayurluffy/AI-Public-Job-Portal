@@ -1,0 +1,213 @@
+
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+
+<div class="welcome dashboard-welcome">
+
+    {% if profile.profile_picture %}
+        <img src="{{ profile.profile_picture.url }}"
+             alt="Profile Picture"
+             class="dashboard-profile-picture">
+    {% endif %}
+
+    <div>
+        <h1>Welcome, {{ request.user.username }}!</h1>
+        <p class="muted">Your personal job search dashboard</p>
+    </div>
+
+</div>
+
+<div class="cards">
+
+    <div class="card">
+        <h3>Total Applications</h3>
+        <div class="number">{{ total_applications }}</div>
+    </div>
+
+    <div class="card">
+        <h3>Pending Applications</h3>
+        <div class="number">{{ pending_applications }}</div>
+    </div>
+
+    <div class="card">
+        <h3>Shortlisted</h3>
+        <div class="number">{{ shortlisted_applications }}</div>
+    </div>
+
+    <div class="card">
+        <h3>Rejected</h3>
+        <div class="number">{{ rejected_applications }}</div>
+    </div>
+
+</div>
+
+<div class="section">
+    <h2>My Profile</h2>
+
+<div class="completion-header">
+    <strong>Profile Completion</strong>
+    <span class="completion-badge">
+        {{ profile_completion }}%
+    </span>
+</div>
+
+{% if profile_completion == 100 %}
+    <p class="completion-success">
+        Your profile is complete! You are ready to apply for jobs.
+    </p>
+{% elif profile_completion >= 70 %}
+    <p class="completion-good">
+        Your profile looks good. Add a few more details.
+    </p>
+{% else %}
+    <p class="completion-warning">
+        Complete your profile to improve your job opportunities.
+    </p>
+{% endif %}
+    <div class="progress">
+        <div class="progress-bar"
+             style="width: {{ profile_completion }}%;">
+        </div>
+    </div>
+
+    <p><strong>Skills:</strong>
+        {{ profile.skills|default:"Add your skills to get job recommendations." }}
+    </p>
+
+    <p><strong>Qualification:</strong>
+        {{ profile.qualification|default:"Not added" }}
+    </p>
+
+    <p><strong>Experience:</strong>
+        {{ profile.get_experience_type_display }}
+    </p>
+
+    <a href="{% url 'jobseekers:edit_profile' %}" class="btn">
+        Edit Profile
+    </a>
+    <a href="{% url 'jobseekers:view_profile' %}" class="btn">
+        View Profile
+    </a>
+</div>
+
+<div class="cards">
+
+    <div class="card">
+        <h3>AI Job Recommendations</h3>
+        <p>Find jobs matching your skills and profile.</p>
+        <a href="{% url 'ai_engine:job_recommendations' %}" class="btn">
+            Explore Recommended Jobs
+        </a>
+    </div>
+
+    <div class="card">
+        <h3>Saved Jobs</h3>
+        <p>View jobs you bookmarked.</p>
+        <a href="{% url 'jobs:saved_jobs' %}" class="btn">
+            View Saved Jobs
+        </a>
+    </div>
+
+    <div class="card">
+        <h3>AI Resume Analyzer</h3>
+        <p>Analyze your resume and identify skills.</p>
+        <a href="{% url 'ai_engine:analyze_resume' %}" class="btn">
+            Analyze Resume
+        </a>
+    </div>
+
+    <div class="card">
+        <h3>My Interviews</h3>
+        <p>Check your scheduled interviews.</p>
+        <a href="{% url 'interviews:interview_list' %}" class="btn">
+            View Interviews
+        </a>
+    </div>
+
+</div>
+
+<div class="section">
+    <h2>AI Recommended Jobs</h2>
+
+    {% for item in recommended_jobs %}
+        <div class="job">
+            <h3>{{ item.job.title }}</h3>
+            <p class="muted">
+                {{ item.job.company_name }} |
+                {{ item.job.location }}
+            </p>
+
+            <p class="match">
+                Skill Match: {{ item.match_percentage }}%
+            </p>
+
+            <p>
+                Matched Skills:
+                {{ item.matched_skills|join:", " }}
+            </p>
+
+            <a href="{% url 'jobs:job_list' %}" class="btn">
+                Browse Jobs
+            </a>
+        </div>
+    {% empty %}
+        <p>No recommendations yet. Add skills to your profile.</p>
+    {% endfor %}
+</div>
+
+<div class="section">
+    <h2>Recent Jobs</h2>
+
+    {% for job in recent_jobs %}
+        <div class="job">
+            <h3>{{ job.title }}</h3>
+
+            <p class="muted">
+                {{ job.company_name }} |
+                {{ job.location }} |
+                {{ job.get_employment_type_display }}
+            </p>
+
+            <a href="{% url 'jobs:job_list' %}" class="btn">
+                Explore Jobs
+            </a>
+        </div>
+    {% empty %}
+        <p>No active jobs available right now.</p>
+    {% endfor %}
+</div>
+
+<div class="section">
+    <h2>My Recent Applications</h2>
+
+    {% for application in my_applications %}
+        <div class="job">
+            <h3>{{ application.job.title }}</h3>
+
+            <p class="muted">
+                {{ application.job.company_name }}
+            </p>
+
+            <p>
+                Status:
+            <span class="status status-{{ application.status|lower }}">
+                {{ application.status }}
+            </span>            
+            </p>
+
+            <p class="muted">
+                Applied on: {{ application.applied_at|date:"d M Y" }}
+            </p>
+        </div>
+    {% empty %}
+        <p>You have not applied for any jobs yet.</p>
+    {% endfor %}
+
+    <a href="{% url 'applications:my_applications' %}" class="btn">
+        View All Applications
+    </a>
+</div>
+
+{% endblock %}

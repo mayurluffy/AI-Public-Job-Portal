@@ -1,0 +1,32 @@
+# Python
+__pycache__/
+*.py[cod]
+
+# Virtual environments
+venv/
+.venv/
+env/
+ENV/
+
+# Django database
+db.sqlite3
+db_backup_before_dataset.sqlite3
+db_before_dataset_import.sqlite3
+
+# Media uploads
+media/
+
+# Django generated files
+staticfiles/
+
+# Environment variables
+.env
+.env.*
+
+# Editors
+.vscode/
+.idea/
+
+# OS files
+.DS_Store
+Thumbs.db

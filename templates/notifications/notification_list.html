@@ -1,0 +1,107 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>My Notifications</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f7fb;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 850px;
+            margin: auto;
+        }
+
+        .notification {
+            background: white;
+            padding: 18px;
+            margin-bottom: 12px;
+            border-radius: 8px;
+            border-left: 5px solid #2563eb;
+        }
+
+        .unread {
+            background: #eaf2ff;
+        }
+
+        button {
+            background: #2563eb;
+            color: white;
+            border: none;
+            padding: 9px 14px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .date {
+            color: #777;
+            font-size: 13px;
+        }
+
+        .empty {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>My Notifications</h1>
+
+    <p>Unread notifications: {{ unread_count }}</p>
+
+    {% if unread_count > 0 %}
+    <form method="POST"
+          action="{% url 'notifications:mark_all_as_read' %}">
+        {% csrf_token %}
+        <button type="submit">Mark All as Read</button>
+    </form>
+    {% endif %}
+
+    <br>
+
+    {% for notification in notifications %}
+
+        <div class="notification {% if not notification.is_read %}unread{% endif %}">
+
+            <p>{{ notification.message }}</p>
+
+            <p class="date">
+                {{ notification.created_at|date:"d M Y, h:i A" }}
+            </p>
+
+            {% if not notification.is_read %}
+                <form method="POST"
+                      action="{% url 'notifications:mark_as_read' notification.id %}">
+                    {% csrf_token %}
+                    <button type="submit">Mark as Read</button>
+                </form>
+            {% else %}
+                <small>Already Read</small>
+            {% endif %}
+
+        </div>
+
+    {% empty %}
+
+        <div class="empty">
+            <p>You don't have any notifications yet.</p>
+        </div>
+
+    {% endfor %}
+
+    <br>
+    <a href="/">Back to Home</a>
+
+</div>
+
+</body>
+</html>

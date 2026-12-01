@@ -1,0 +1,511 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>AI Resume Analyzer</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f7fb;
+            margin: 0;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: auto;
+        }
+
+        .box {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            box-shadow: 0 3px 10px #ddd;
+        }
+
+        button {
+            background: #2563eb;
+            color: white;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        input {
+            margin: 15px 0;
+        }
+
+        .match {
+            color: green;
+            font-weight: bold;
+        }
+
+        .missing {
+            color: red;
+        }
+
+        .match-label {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-weight: bold;
+        }
+
+        .match-label.excellent {
+            color: #166534;
+            background: #dcfce7;
+        }
+
+        .match-label.good {
+            color: #1d4ed8;
+            background: #dbeafe;
+        }
+
+        .match-label.moderate {
+            color: #92400e;
+            background: #fef3c7;
+        }
+
+        .match-label.low {
+            color: #b91c1c;
+            background: #fee2e2;
+        }
+
+        .skills {
+            color: #2563eb;
+        }
+
+        h1, h2 {
+            color: #14213d;
+        }
+
+        .bar {
+            background: #e5e7eb;
+            height: 15px;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .fill {
+            background: #2563eb;
+            height: 15px;
+        }
+
+        .job-title {
+            color: #2563eb;
+        }
+
+        .btn {
+            display: inline-block;
+            background: #2563eb;
+            color: white;
+            padding: 10px 18px;
+            text-decoration: none;
+            border-radius: 6px;
+            margin-top: 10px;
+        }
+
+        .error {
+            color: red;
+        }
+
+        .empty {
+            color: #666;
+        }
+
+        .skill-gap {
+            background: #eff6ff;
+            border-left: 4px solid #2563eb;
+            padding: 15px;
+            margin-top: 15px;
+            border-radius: 8px;
+        }
+
+        .skill-gap h4 {
+            color: #1d4ed8;
+            margin-top: 0;
+        }
+
+        .skill-gap ul {
+            line-height: 1.8;
+        }
+
+        .skill-gap a {
+            color: #2563eb;
+            font-weight: bold;
+            text-decoration: none;
+        }
+
+        .skill-gap a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>AI Resume Analyzer</h1>
+
+    <!-- RESUME UPLOAD -->
+    <div class="box">
+
+        <h2>Upload Your Resume</h2>
+
+        {% if error %}
+            <p class="error">{{ error }}</p>
+        {% endif %}
+
+        <form method="POST" enctype="multipart/form-data">
+
+            {% csrf_token %}
+
+            <input type="file"
+                   name="resume"
+                   accept=".pdf"
+                   required>
+
+            <br>
+
+            <button type="submit">Analyze Resume</button>
+
+        </form>
+
+    </div>
+
+    <!-- DETECTED SKILLS -->
+    <div class="box">
+
+        <h2>Detected Skills</h2>
+
+        {% if profile.skills %}
+
+            <p class="skills">{{ profile.skills }}</p>
+
+        {% else %}
+
+            <p class="empty">
+                No skills detected yet. Upload your resume.
+            </p>
+
+        {% endif %}
+
+    </div>
+
+    <!-- RESUME IMPROVEMENT SUGGESTIONS -->
+    <div class="box">
+
+        <h2>Resume Improvement Suggestions</h2>
+
+        {% for suggestion in suggestions %}
+
+            <p>✓ {{ suggestion }}</p>
+
+        {% empty %}
+
+            <p>No suggestions available.</p>
+
+        {% endfor %}
+
+    </div>
+
+    <!-- RECOMMENDED JOBS -->
+    <h2>Recommended Jobs</h2>
+
+    {% for item in recommendations %}
+
+        <div class="box">
+
+            <h3 class="job-title">
+                {{ item.job.title }}
+            </h3>
+
+            <p>
+                <strong>Company:</strong>
+                {{ item.job.company_name }}
+            </p>
+
+            <p>
+                <strong>Location:</strong>
+                {{ item.job.location }}
+            </p>
+
+            <!-- SKILL MATCH -->
+            <p>
+                <strong>Skill Match:</strong>
+                <span class="match">
+                    {{ item.percentage }}%
+                </span>
+            </p>
+
+            <!-- ML SIMILARITY -->
+            <p>
+                <strong>ML Similarity Score:</strong>
+                <span class="match">
+                    {{ item.similarity_score }}%
+                </span>
+            </p>
+
+            <!-- COMBINED MATCH SCORE -->
+            <p>
+                <strong>Combined Match Score:</strong>
+                <span class="match">
+                    {{ item.combined_score }}%
+                </span>
+            </p>
+
+            <!-- OVERALL JOB MATCH -->
+            <p>
+                <strong>Overall Job Match:</strong>
+                <span class="match-label {% if item.match_label == 'Excellent Match' %}excellent{% elif item.match_label == 'Good Match' %}good{% elif item.match_label == 'Moderate Match' %}moderate{% else %}low{% endif %}">
+                    {{ item.match_label }}
+                </span>
+            </p>
+
+            <!-- MATCH PROGRESS BAR -->
+            <div class="bar">
+
+                <div class="fill"
+                     style="width: {{ item.combined_score }}%;">
+                </div>
+
+            </div>
+
+            <p class="match">
+                {{ item.combined_score }}% Overall Match
+            </p>
+
+            <br>
+
+            <!-- MATCHED SKILLS -->
+            <p>
+                <strong>Matched Skills:</strong>
+
+                {% if item.matched %}
+
+                    {{ item.matched|join:", " }}
+
+                {% else %}
+
+                    None
+
+                {% endif %}
+            </p>
+
+            <!-- MISSING SKILLS -->
+            <p class="missing">
+                <strong>Missing Skills:</strong>
+
+                {% if item.missing %}
+
+                    {{ item.missing|join:", " }}
+
+                {% else %}
+
+                    None
+
+                {% endif %}
+            </p>
+
+            <!-- SKILL GAP ANALYSIS -->
+            <div class="skill-gap">
+
+                <h4>Skill Gap Analysis</h4>
+
+                {% if item.missing %}
+
+                    <p>
+                        To improve your chances for this job,
+                        focus on learning:
+                    </p>
+
+                    {% for skill in item.missing %}
+
+                        <div style="margin-bottom: 20px;">
+
+                            <h4>{{ skill|title }}</h4>
+
+                            <p>
+                                <strong>Step 1:</strong>
+                                Learn the basic concepts of {{ skill }}.
+                            </p>
+
+                            <p>
+                                <strong>Step 2:</strong>
+                                Practice {{ skill }} with small coding exercises.
+                            </p>
+
+                            <p>
+                                <strong>Step 3:</strong>
+                                Build a mini project using {{ skill }}.
+                            </p>
+
+                            <p>
+                                <strong>Step 4:</strong>
+                                Prepare interview questions related to {{ skill }}.
+                            </p>
+
+                            <!-- LEARNING RESOURCES -->
+
+                            
+
+                        {% if skill == "react" %}
+
+                            <a href="https://react.dev/learn" target="_blank">React Official Tutorial</a>
+
+                        {% elif skill == "django" %}
+
+                            <a href="https://docs.djangoproject.com/en/stable/intro/" target="_blank">Django Official Tutorial</a>
+
+                        {% elif skill == "python" %}
+
+                            <a href="https://docs.python.org/3/tutorial/" target="_blank">Python Official Tutorial</a>
+
+                        {% elif skill == "java" %}
+
+                            <a href="https://dev.java/learn/" target="_blank">Java Official Learning Resources</a>
+
+                        {% elif skill == "html" %}
+
+                            <a href="https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Structuring_content" target="_blank">HTML Learning Guide</a>
+
+                        {% elif skill == "css" %}
+
+                            <a href="https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Styling_basics" target="_blank">CSS Learning Guide</a>
+
+                        {% elif skill == "javascript" %}
+
+                            <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide" target="_blank">JavaScript Learning Guide</a>
+
+                        {% elif skill == "c" %}
+
+                            <a href="https://www.learn-c.org/" target="_blank">Learn C Programming</a>
+
+                        {% elif skill == "c++" %}
+
+                            <a href="https://www.learncpp.com/" target="_blank">Learn C++ Programming</a>
+
+                        {% elif skill == "sql" %}
+
+                            <a href="https://www.w3schools.com/sql/" target="_blank">SQL Tutorial</a>
+
+                        {% elif skill == "mysql" %}
+
+                            <a href="https://dev.mysql.com/doc/" target="_blank">MySQL Official Documentation</a>
+
+                        {% elif skill == "machine learning" %}
+
+                            <a href="https://developers.google.com/machine-learning/crash-course" target="_blank">Google Machine Learning Crash Course</a>
+
+                        {% elif skill == "deep learning" %}
+
+                            <a href="https://www.deeplearning.ai/courses/" target="_blank">Deep Learning Courses</a>
+
+                        {% elif skill == "data analysis" %}
+
+                            <a href="https://www.kaggle.com/learn" target="_blank">Kaggle Data Analysis Courses</a>
+
+                        {% elif skill == "pandas" %}
+
+                            <a href="https://pandas.pydata.org/docs/getting_started/" target="_blank">Pandas Getting Started</a>
+
+                        {% elif skill == "numpy" %}
+
+                            <a href="https://numpy.org/learn/" target="_blank">NumPy Learning Resources</a>
+
+                        {% elif skill == "scikit-learn" %}
+
+                            <a href="https://scikit-learn.org/stable/getting_started.html" target="_blank">Scikit-learn Tutorial</a>
+
+                        {% elif skill == "tensorflow" %}
+
+                            <a href="https://www.tensorflow.org/tutorials" target="_blank">TensorFlow Tutorials</a>
+
+                        {% elif skill == "pytorch" %}
+
+                            <a href="https://pytorch.org/tutorials/" target="_blank">PyTorch Tutorials</a>
+
+                        {% elif skill == "flask" %}
+
+                            <a href="https://flask.palletsprojects.com/en/stable/tutorial/" target="_blank">Flask Official Tutorial</a>
+
+                        {% elif skill == "git" %}
+
+                            <a href="https://git-scm.com/doc" target="_blank">Git Documentation</a>
+
+                        {% elif skill == "github" %}
+
+                            <a href="https://docs.github.com/en/get-started" target="_blank">GitHub Getting Started</a>
+
+                        {% elif skill == "node.js" %}
+
+                            <a href="https://nodejs.org/en/learn" target="_blank">Node.js Learning Resources</a>
+
+                        {% elif skill == "php" %}
+
+                            <a href="https://www.php.net/manual/en/tutorial.php" target="_blank">PHP Official Tutorial</a>
+
+                        {% elif skill == "power bi" %}
+
+                            <a href="https://learn.microsoft.com/en-us/training/powerplatform/power-bi/" target="_blank">Microsoft Power BI Training</a>
+
+                        {% elif skill == "excel" %}
+
+                            <a href="https://support.microsoft.com/en-us/excel" target="_blank">Microsoft Excel Help and Learning</a>
+
+                        {% elif skill == "communication" %}
+
+                            <a href="https://www.toastmasters.org/resources/public-speaking-tips" target="_blank">Communication and Public Speaking Tips</a>
+
+                        {% elif skill == "problem solving" %}
+
+                            <a href="https://www.hackerrank.com/interview/preparation-kits" target="_blank">Problem Solving Practice</a>
+
+                        {% endif %}
+
+
+                        </div>
+
+                    {% endfor %}
+
+                {% else %}
+
+                    <p class="match">
+                        Excellent! You have all the required skills for this job.
+                    </p>
+
+                {% endif %}
+
+            </div>
+
+            <!-- VIEW JOB BUTTON -->
+            <a class="btn" href="/jobs/{{ item.job.id }}/">
+                View Job
+            </a>
+
+        </div>
+
+    {% empty %}
+
+        <div class="box">
+
+            <p class="empty">
+                No jobs are available for recommendation.
+            </p>
+
+        </div>
+
+    {% endfor %}
+
+    <br>
+
+    <a href="/">Home</a>
+
+</div>
+
+</body>
+</html>

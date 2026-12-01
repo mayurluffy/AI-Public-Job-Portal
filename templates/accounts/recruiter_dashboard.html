@@ -1,0 +1,11 @@
+
+<h1>Recruiter Dashboard</h1>
+
+<h3>Welcome, {{ request.user.username }}</h3>
+
+<p>Post jobs and manage applicants.</p>
+
+<form method="post" action="{% url 'accounts:logout' %}">
+    {% csrf_token %}
+    <button type="submit">Logout</button>
+</form>

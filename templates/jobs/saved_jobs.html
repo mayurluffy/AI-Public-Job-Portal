@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Saved Jobs</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f7fb;
+            margin: 0;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: auto;
+        }
+
+        .job-card {
+            background: white;
+            padding: 25px;
+            margin-bottom: 20px;
+            border-radius: 12px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+        }
+
+        h1 {
+            color: #243b64;
+        }
+
+        .button {
+            display: inline-block;
+            background: #2563eb;
+            color: white;
+            padding: 10px 18px;
+            text-decoration: none;
+            border-radius: 6px;
+            margin-top: 12px;
+            margin-right: 10px;
+        }
+
+        .remove {
+            background: #dc2626;
+        }
+
+        button.button {
+            border: 0;
+            font: inherit;
+            cursor: pointer;
+        }
+
+        .saved-actions form {
+            display: inline-block;
+            margin: 0;
+        }
+
+        .empty {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>My Saved Jobs</h1>
+
+    {% for saved in saved_jobs %}
+
+        <div class="job-card">
+
+            <h2>{{ saved.job.title }}</h2>
+
+            <p>
+                <strong>Company:</strong>
+                {{ saved.job.company_name }}
+            </p>
+
+            <p>
+                <strong>Location:</strong>
+                {{ saved.job.location }}
+            </p>
+
+            <p>
+                <strong>Employment Type:</strong>
+                {{ saved.job.employment_type }}
+            </p>
+
+            <div class="saved-actions">
+                <a
+                    href="{% url 'jobs:job_detail' saved.job.id %}"
+                    class="button"
+                >
+                    View Job
+                </a>
+
+            <form method="post" action="{% url 'jobs:remove_saved_job' saved.job.id %}">
+                {% csrf_token %}
+                <button type="submit" class="button remove">Remove</button>
+            </form>
+            </div>
+
+        </div>
+
+    {% empty %}
+
+        <div class="empty">
+            <h3>No saved jobs yet</h3>
+            <p>Save jobs that interest you to see them here.</p>
+
+            <a href="{% url 'jobs:job_list' %}" class="button">
+                Browse Jobs
+            </a>
+        </div>
+
+    {% endfor %}
+
+</div>
+
+</body>
+</html>

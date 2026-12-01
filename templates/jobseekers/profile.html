@@ -1,0 +1,177 @@
+
+{% extends 'base.html' %}
+
+{% block content %}
+
+<style>
+.professional-profile {
+    max-width: 950px;
+    margin: 30px auto;
+    padding: 20px;
+}
+
+.profile-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 25px;
+}
+
+.profile-header h1 {
+    color: #1e3a8a;
+}
+
+.profile-header p {
+    color: #64748b;
+}
+
+.edit-profile-btn, .resume-btn {
+    background: #2563eb;
+    color: white;
+    padding: 10px 18px;
+    border-radius: 7px;
+    text-decoration: none;
+}
+
+.profile-card {
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+    box-shadow: 0 3px 15px rgba(0,0,0,0.08);
+}
+
+.profile-picture-container {
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+.profile-picture {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.profile-section {
+    margin-bottom: 25px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.profile-section h3 {
+    color: #2563eb;
+    margin-bottom: 15px;
+}
+
+.profile-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 20px;
+}
+
+.profile-item label {
+    color: #64748b;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+.profile-item p {
+    color: #1e293b;
+    margin-top: 6px;
+}
+
+@media(max-width: 600px) {
+    .profile-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 15px;
+    }
+}
+</style>
+
+<div class="professional-profile">
+
+    <div class="profile-header">
+        <div>
+            <h1>My Professional Profile</h1>
+            <p>Manage and view your professional information</p>
+        </div>
+
+        <a href="{% url 'jobseekers:edit_profile' %}" class="edit-profile-btn">
+            Edit Profile
+        </a>
+    </div>
+
+    <div class="profile-card">
+
+        {% if profile.profile_picture %}
+        <div class="profile-picture-container">
+            <img src="{{ profile.profile_picture.url }}" class="profile-picture" alt="Profile Picture">
+        </div>
+        {% endif %}
+
+        <div class="profile-section">
+            <h3>Personal Information</h3>
+            <div class="profile-grid">
+                <div class="profile-item">
+                    <label>Full Name</label>
+                    <p>{{ request.user.first_name }} {{ request.user.last_name }}</p>
+                </div>
+                <div class="profile-item">
+                    <label>City</label>
+                    <p>{{ profile.city|default:"Not provided" }}</p>
+                </div>
+                <div class="profile-item">
+                    <label>State</label>
+                    <p>{{ profile.state|default:"Not provided" }}</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="profile-section">
+            <h3>Education Details</h3>
+            <div class="profile-grid">
+                <div class="profile-item">
+                    <label>Qualification</label>
+                    <p>{{ profile.qualification|default:"Not provided" }}</p>
+                </div>
+                <div class="profile-item">
+                    <label>College</label>
+                    <p>{{ profile.college|default:"Not provided" }}</p>
+                </div>
+                <div class="profile-item">
+                    <label>Graduation Year</label>
+                    <p>{{ profile.graduation_year|default:"Not provided" }}</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="profile-section">
+            <h3>Professional Details</h3>
+            <div class="profile-item">
+                <label>Skills</label>
+                <p>{{ profile.skills|default:"Not provided" }}</p>
+            </div>
+            <div class="profile-item">
+                <label>Experience</label>
+                <p>{{ profile.get_experience_type_display|default:"Not provided" }}</p>
+            </div>
+            <div class="profile-item">
+                <label>About Me</label>
+                <p>{{ profile.bio|default:"No description added yet." }}</p>
+            </div>
+        </div>
+
+        <div class="profile-section">
+            <h3>Resume</h3>
+            {% if profile.resume %}
+                <a href="{{ profile.resume.url }}" target="_blank" class="resume-btn">View My Resume</a>
+            {% else %}
+                <p>No resume uploaded yet.</p>
+            {% endif %}
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}

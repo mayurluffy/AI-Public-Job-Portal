@@ -1,0 +1,278 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Recruiter Dashboard</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f4f6fb;
+            color: #263248;
+        }
+
+        .navbar {
+            background: #172554;
+            color: white;
+            padding: 18px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .navbar h2 {
+            margin: 0;
+        }
+
+        .navbar a {
+            color: white;
+            text-decoration: none;
+            margin-left: 18px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        .welcome {
+            margin-bottom: 25px;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+            gap: 18px;
+            margin-bottom: 25px;
+        }
+
+        .card, .section {
+            background: white;
+            padding: 22px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.06);
+        }
+
+        .card h3 {
+            color: #64748b;
+            font-size: 15px;
+            margin-top: 0;
+        }
+
+        .number {
+            font-size: 30px;
+            font-weight: bold;
+            color: #2563eb;
+        }
+
+        .section {
+            margin-bottom: 22px;
+        }
+
+        .section h2 {
+            margin-top: 0;
+        }
+
+        .job {
+            border-bottom: 1px solid #e5e7eb;
+            padding: 15px 0;
+        }
+
+        .job:last-child {
+            border-bottom: none;
+        }
+
+        .muted {
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        .btn {
+            display: inline-block;
+            background: #2563eb;
+            color: white;
+            padding: 9px 15px;
+            border-radius: 6px;
+            text-decoration: none;
+            margin-top: 8px;
+        }
+
+        .btn:hover {
+            background: #1d4ed8;
+        }
+
+        .status {
+            display: inline-block;
+            background: #eff6ff;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 13px;
+        }
+
+        @media (max-width: 600px) {
+            .navbar {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .navbar a {
+                display: inline-block;
+                margin: 5px 12px 5px 0;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="navbar">
+    <h2>CareerConnect</h2>
+
+    <div>
+        <a href="/">Home</a>
+        <a href="/jobs/">Browse Jobs</a>
+        <a href="{% url 'jobs:create_job' %}">Post a Job</a>
+        <a href="{% url 'jobs:my_jobs' %}">Manage Jobs</a>
+        <a href="{% url 'interviews:interview_list' %}">My Interviews</a>
+        <a href="{% url 'applications:recruiter_applications' %}">Manage Applications</a>
+        <a href="{% url 'companies:company_profile' %}">Manage Company Profile</a>
+        <form action="/accounts/logout/" method="POST" style="display:inline;">
+            {% csrf_token %}
+            <button type="submit">Logout</button>
+        </form>
+    </div>
+</div>
+
+<div class="container">
+
+    <!-- Welcome Section -->
+    <div class="welcome">
+        <h1>Welcome, {{ request.user.username }}!</h1>
+        <p class="muted">Manage your recruitment activities here.</p>
+    </div>
+
+    <!-- Dashboard Statistics -->
+    <div class="cards">
+
+        <div class="card">
+            <h3>Total Jobs Posted</h3>
+            <div class="number">{{ total_jobs }}</div>
+        </div>
+
+        <div class="card">
+            <h3>Active Jobs</h3>
+            <div class="number">{{ active_jobs }}</div>
+        </div>
+
+        <div class="card">
+            <h3>Total Applications</h3>
+            <div class="number">{{ total_applications }}</div>
+        </div>
+
+        <div class="card">
+            <h3>Pending Applications</h3>
+            <div class="number">{{ pending_applications }}</div>
+        </div>
+
+        <div class="card">
+            <h3>Shortlisted Candidates</h3>
+            <div class="number">{{ shortlisted_applications }}</div>
+        </div>
+
+        <div class="card">
+            <h3>Interviews Scheduled</h3>
+            <div class="number">{{ total_interviews }}</div>
+            <a href="{% url 'interviews:interview_list' %}" class="btn">
+                View Interviews
+            </a>
+        </div>
+
+    </div>
+
+    <!-- Recent Job Postings -->
+    <div class="section">
+        <h2>Recent Job Postings</h2>
+
+        {% for job in recent_jobs %}
+            <div class="job">
+
+                <h3>{{ job.title }}</h3>
+
+                <p class="muted">
+                    {{ job.company_name }} |
+                    {{ job.location }} |
+                    {{ job.employment_type }}
+                </p>
+
+                <p>
+                    Status:
+                    {% if job.is_active %}
+                        <span class="status">Active</span>
+                    {% else %}
+                        <span class="status">Inactive</span>
+                    {% endif %}
+                </p>
+
+                <a href="{% url 'jobs:job_detail' job.id %}" class="btn">
+                    View Job
+                </a>
+
+            </div>
+        {% empty %}
+            <p>You have not posted any jobs yet.</p>
+        {% endfor %}
+
+        <a href="{% url 'jobs:create_job' %}" class="btn">
+            + Post New Job
+        </a>
+    </div>
+
+    <!-- Recent Applications -->
+    <div class="section">
+        <h2>Recent Applications</h2>
+
+        {% for application in recent_applications %}
+            <div class="job">
+
+                <h3>{{ application.applicant.username }}</h3>
+
+                <p>
+                    Applied for:
+                    <strong>{{ application.job.title }}</strong>
+                </p>
+
+                <p class="muted">
+                    Applied on:
+                    {{ application.applied_at|date:"d M Y" }}
+                </p>
+
+                <p>
+                    Status:
+                    <span class="status">{{ application.status }}</span>
+                </p>
+
+                <a href="{% url 'applications:recruiter_applications' %}" class="btn">
+                    Manage Applications
+                </a>
+
+            </div>
+        {% empty %}
+            <p>No applications have been received yet.</p>
+        {% endfor %}
+
+    </div>
+
+</div>
+
+</body>
+</html>
